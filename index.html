@@ -1,0 +1,1518 @@
+<!DOCTYPE html>
+<html lang="ar" dir="rtl">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>منصة الدعم الفني الذكية</title>
+<link href="https://fonts.googleapis.com/css2?family=Cairo:wght@300;400;600;700;900&family=IBM+Plex+Mono:wght@400;600&display=swap" rel="stylesheet">
+<style>
+  :root {
+    --bg: #080f1a;
+    --surface: #0d1829;
+    --surface2: #112240;
+    --accent: #00d4ff;
+    --accent2: #0066ff;
+    --accent3: #00ff88;
+    --danger: #ff4d4d;
+    --warning: #ffb300;
+    --text: #e8f4f8;
+    --text-muted: #7a9bb5;
+    --border: rgba(0, 212, 255, 0.15);
+    --glow: 0 0 20px rgba(0, 212, 255, 0.2);
+  }
+
+  * { margin: 0; padding: 0; box-sizing: border-box; }
+
+  body {
+    font-family: 'Cairo', sans-serif;
+    background: var(--bg);
+    color: var(--text);
+    min-height: 100vh;
+    overflow-x: hidden;
+  }
+
+  /* Background grid */
+  body::before {
+    content: '';
+    position: fixed;
+    inset: 0;
+    background-image:
+      linear-gradient(rgba(0,212,255,0.03) 1px, transparent 1px),
+      linear-gradient(90deg, rgba(0,212,255,0.03) 1px, transparent 1px);
+    background-size: 40px 40px;
+    pointer-events: none;
+    z-index: 0;
+  }
+
+  /* ── NAV ── */
+  nav {
+    position: sticky;
+    top: 0;
+    z-index: 100;
+    background: rgba(8,15,26,0.85);
+    backdrop-filter: blur(20px);
+    border-bottom: 1px solid var(--border);
+    padding: 0 2rem;
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    height: 64px;
+  }
+
+  .logo {
+    display: flex;
+    align-items: center;
+    gap: .75rem;
+    font-weight: 900;
+    font-size: 1.1rem;
+    color: var(--accent);
+    text-decoration: none;
+  }
+
+  .logo-icon {
+    width: 36px; height: 36px;
+    background: linear-gradient(135deg, var(--accent2), var(--accent));
+    border-radius: 8px;
+    display: grid;
+    place-items: center;
+    font-size: 1rem;
+  }
+
+  .nav-links {
+    display: flex;
+    gap: 0.25rem;
+    list-style: none;
+  }
+
+  .nav-links a {
+    color: var(--text-muted);
+    text-decoration: none;
+    padding: .5rem .9rem;
+    border-radius: 6px;
+    font-size: .9rem;
+    font-weight: 600;
+    transition: all .2s;
+  }
+
+  .nav-links a:hover, .nav-links a.active {
+    color: var(--accent);
+    background: rgba(0,212,255,0.08);
+  }
+
+  .nav-cta {
+    display: flex;
+    gap: .75rem;
+  }
+
+  /* ── BUTTONS ── */
+  .btn {
+    padding: .55rem 1.4rem;
+    border-radius: 8px;
+    font-family: 'Cairo', sans-serif;
+    font-weight: 700;
+    font-size: .9rem;
+    cursor: pointer;
+    border: none;
+    transition: all .2s;
+    text-decoration: none;
+    display: inline-flex;
+    align-items: center;
+    gap: .5rem;
+  }
+
+  .btn-outline {
+    background: transparent;
+    border: 1px solid var(--border);
+    color: var(--text-muted);
+  }
+  .btn-outline:hover { border-color: var(--accent); color: var(--accent); }
+
+  .btn-primary {
+    background: linear-gradient(135deg, var(--accent2), var(--accent));
+    color: #fff;
+    box-shadow: 0 4px 15px rgba(0,212,255,0.25);
+  }
+  .btn-primary:hover { transform: translateY(-1px); box-shadow: 0 6px 20px rgba(0,212,255,0.35); }
+
+  .btn-success {
+    background: linear-gradient(135deg, #00c06a, var(--accent3));
+    color: #000;
+  }
+  .btn-danger { background: var(--danger); color: #fff; }
+  .btn-sm { padding: .35rem .9rem; font-size: .82rem; }
+
+  /* ── PAGES ── */
+  .page { display: none; position: relative; z-index: 1; }
+  .page.active { display: block; }
+
+  /* ── HERO ── */
+  .hero {
+    min-height: calc(100vh - 64px);
+    display: flex;
+    flex-direction: column;
+    align-items: center;
+    justify-content: center;
+    text-align: center;
+    padding: 4rem 2rem;
+    position: relative;
+  }
+
+  .hero-badge {
+    display: inline-flex;
+    align-items: center;
+    gap: .5rem;
+    background: rgba(0,212,255,0.08);
+    border: 1px solid var(--border);
+    border-radius: 20px;
+    padding: .4rem 1rem;
+    font-size: .82rem;
+    color: var(--accent);
+    margin-bottom: 2rem;
+    animation: fadeDown .6s ease both;
+  }
+
+  .hero h1 {
+    font-size: clamp(2.2rem, 5vw, 4rem);
+    font-weight: 900;
+    line-height: 1.15;
+    margin-bottom: 1.5rem;
+    animation: fadeDown .7s .1s ease both;
+  }
+
+  .hero h1 span {
+    background: linear-gradient(135deg, var(--accent), var(--accent2));
+    -webkit-background-clip: text;
+    -webkit-text-fill-color: transparent;
+    background-clip: text;
+  }
+
+  .hero p {
+    font-size: 1.1rem;
+    color: var(--text-muted);
+    max-width: 600px;
+    line-height: 1.8;
+    margin-bottom: 2.5rem;
+    animation: fadeDown .7s .2s ease both;
+  }
+
+  .hero-actions {
+    display: flex;
+    gap: 1rem;
+    flex-wrap: wrap;
+    justify-content: center;
+    animation: fadeDown .7s .3s ease both;
+  }
+
+  .hero-actions .btn { font-size: 1rem; padding: .75rem 2rem; }
+
+  /* floating orbs */
+  .orb {
+    position: absolute;
+    border-radius: 50%;
+    filter: blur(80px);
+    opacity: .15;
+    pointer-events: none;
+  }
+  .orb1 { width: 400px; height: 400px; background: var(--accent2); top: 10%; left: -10%; }
+  .orb2 { width: 350px; height: 350px; background: var(--accent3); bottom: 5%; right: -8%; }
+
+  /* stats */
+  .stats {
+    display: flex;
+    gap: 2rem;
+    justify-content: center;
+    flex-wrap: wrap;
+    margin-top: 4rem;
+    animation: fadeDown .7s .4s ease both;
+  }
+
+  .stat-card {
+    background: var(--surface);
+    border: 1px solid var(--border);
+    border-radius: 12px;
+    padding: 1.5rem 2rem;
+    text-align: center;
+    min-width: 150px;
+  }
+
+  .stat-card .num {
+    font-size: 2rem;
+    font-weight: 900;
+    color: var(--accent);
+    font-family: 'IBM Plex Mono', monospace;
+  }
+
+  .stat-card .label { font-size: .85rem; color: var(--text-muted); margin-top: .25rem; }
+
+  /* features */
+  .features {
+    padding: 5rem 2rem;
+    max-width: 1100px;
+    margin: 0 auto;
+  }
+
+  .section-title {
+    text-align: center;
+    margin-bottom: 3rem;
+  }
+
+  .section-title h2 {
+    font-size: 2rem;
+    font-weight: 900;
+    margin-bottom: .5rem;
+  }
+
+  .section-title p { color: var(--text-muted); font-size: 1rem; }
+
+  .features-grid {
+    display: grid;
+    grid-template-columns: repeat(auto-fit, minmax(280px, 1fr));
+    gap: 1.5rem;
+  }
+
+  .feature-card {
+    background: var(--surface);
+    border: 1px solid var(--border);
+    border-radius: 16px;
+    padding: 1.75rem;
+    transition: all .3s;
+    position: relative;
+    overflow: hidden;
+  }
+
+  .feature-card::before {
+    content: '';
+    position: absolute;
+    top: 0; right: 0;
+    width: 100%; height: 2px;
+    background: linear-gradient(90deg, transparent, var(--accent), transparent);
+    opacity: 0;
+    transition: opacity .3s;
+  }
+
+  .feature-card:hover { border-color: rgba(0,212,255,0.3); transform: translateY(-3px); box-shadow: var(--glow); }
+  .feature-card:hover::before { opacity: 1; }
+
+  .feature-icon {
+    width: 48px; height: 48px;
+    border-radius: 12px;
+    display: grid;
+    place-items: center;
+    font-size: 1.4rem;
+    margin-bottom: 1rem;
+  }
+
+  .feature-icon.blue { background: rgba(0,102,255,0.15); }
+  .feature-icon.cyan { background: rgba(0,212,255,0.12); }
+  .feature-icon.green { background: rgba(0,255,136,0.1); }
+
+  .feature-card h3 { font-size: 1.05rem; font-weight: 700; margin-bottom: .5rem; }
+  .feature-card p { color: var(--text-muted); font-size: .9rem; line-height: 1.7; }
+
+  /* ── AUTH PAGE ── */
+  .auth-page {
+    min-height: calc(100vh - 64px);
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    padding: 2rem;
+  }
+
+  .auth-card {
+    background: var(--surface);
+    border: 1px solid var(--border);
+    border-radius: 20px;
+    padding: 2.5rem;
+    width: 100%;
+    max-width: 440px;
+    box-shadow: 0 20px 60px rgba(0,0,0,0.4);
+  }
+
+  .auth-tabs {
+    display: flex;
+    background: var(--bg);
+    border-radius: 10px;
+    padding: 4px;
+    margin-bottom: 2rem;
+  }
+
+  .auth-tab {
+    flex: 1;
+    padding: .6rem;
+    text-align: center;
+    border-radius: 7px;
+    cursor: pointer;
+    font-weight: 700;
+    font-size: .9rem;
+    color: var(--text-muted);
+    transition: all .2s;
+  }
+
+  .auth-tab.active {
+    background: linear-gradient(135deg, var(--accent2), var(--accent));
+    color: #fff;
+  }
+
+  .form-group { margin-bottom: 1.25rem; }
+
+  .form-label {
+    display: block;
+    font-size: .88rem;
+    font-weight: 600;
+    color: var(--text-muted);
+    margin-bottom: .4rem;
+  }
+
+  .form-control {
+    width: 100%;
+    background: var(--bg);
+    border: 1px solid var(--border);
+    border-radius: 8px;
+    padding: .7rem 1rem;
+    color: var(--text);
+    font-family: 'Cairo', sans-serif;
+    font-size: .95rem;
+    transition: border-color .2s;
+    outline: none;
+  }
+
+  .form-control:focus { border-color: var(--accent); box-shadow: 0 0 0 3px rgba(0,212,255,0.08); }
+  .form-control option { background: var(--surface2); }
+  select.form-control { cursor: pointer; }
+
+  .auth-footer {
+    text-align: center;
+    margin-top: 1.25rem;
+    font-size: .88rem;
+    color: var(--text-muted);
+  }
+
+  .auth-footer a { color: var(--accent); text-decoration: none; font-weight: 700; }
+
+  /* ── DASHBOARD ── */
+  .dashboard {
+    display: grid;
+    grid-template-columns: 240px 1fr;
+    min-height: calc(100vh - 64px);
+  }
+
+  .sidebar {
+    background: var(--surface);
+    border-left: 1px solid var(--border);
+    padding: 1.5rem;
+    position: sticky;
+    top: 64px;
+    height: calc(100vh - 64px);
+    overflow-y: auto;
+  }
+
+  .sidebar-menu { list-style: none; }
+
+  .sidebar-item {
+    display: flex;
+    align-items: center;
+    gap: .75rem;
+    padding: .7rem .9rem;
+    border-radius: 8px;
+    cursor: pointer;
+    color: var(--text-muted);
+    font-weight: 600;
+    font-size: .9rem;
+    margin-bottom: .25rem;
+    transition: all .2s;
+  }
+
+  .sidebar-item:hover, .sidebar-item.active {
+    background: rgba(0,212,255,0.08);
+    color: var(--accent);
+  }
+
+  .sidebar-item .icon { font-size: 1rem; }
+
+  .main-content { padding: 2rem; overflow-y: auto; }
+
+  .page-header {
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    margin-bottom: 2rem;
+  }
+
+  .page-header h2 { font-size: 1.5rem; font-weight: 900; }
+
+  /* KPI cards */
+  .kpi-grid {
+    display: grid;
+    grid-template-columns: repeat(auto-fit, minmax(200px, 1fr));
+    gap: 1.25rem;
+    margin-bottom: 2rem;
+  }
+
+  .kpi-card {
+    background: var(--surface);
+    border: 1px solid var(--border);
+    border-radius: 14px;
+    padding: 1.5rem;
+    display: flex;
+    align-items: center;
+    gap: 1rem;
+  }
+
+  .kpi-icon {
+    width: 48px; height: 48px;
+    border-radius: 12px;
+    display: grid;
+    place-items: center;
+    font-size: 1.3rem;
+    flex-shrink: 0;
+  }
+
+  .kpi-icon.orange { background: rgba(255,179,0,0.12); }
+  .kpi-icon.blue { background: rgba(0,102,255,0.12); }
+  .kpi-icon.green { background: rgba(0,255,136,0.1); }
+  .kpi-icon.red { background: rgba(255,77,77,0.12); }
+
+  .kpi-info .num {
+    font-size: 1.8rem;
+    font-weight: 900;
+    font-family: 'IBM Plex Mono', monospace;
+    color: var(--text);
+  }
+
+  .kpi-info .lbl { font-size: .82rem; color: var(--text-muted); }
+
+  /* Tickets table */
+  .table-wrap {
+    background: var(--surface);
+    border: 1px solid var(--border);
+    border-radius: 16px;
+    overflow: hidden;
+  }
+
+  .table-header {
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    padding: 1.25rem 1.5rem;
+    border-bottom: 1px solid var(--border);
+  }
+
+  .table-header h3 { font-weight: 700; }
+
+  table { width: 100%; border-collapse: collapse; }
+  th {
+    background: var(--bg);
+    padding: .75rem 1.25rem;
+    text-align: right;
+    font-size: .82rem;
+    font-weight: 700;
+    color: var(--text-muted);
+    text-transform: uppercase;
+    letter-spacing: .05em;
+    border-bottom: 1px solid var(--border);
+  }
+  td {
+    padding: .9rem 1.25rem;
+    font-size: .9rem;
+    border-bottom: 1px solid rgba(0,212,255,0.05);
+    vertical-align: middle;
+  }
+  tr:last-child td { border-bottom: none; }
+  tr:hover td { background: rgba(0,212,255,0.03); }
+
+  /* Status badges */
+  .badge {
+    display: inline-flex;
+    align-items: center;
+    gap: .35rem;
+    padding: .3rem .75rem;
+    border-radius: 20px;
+    font-size: .78rem;
+    font-weight: 700;
+  }
+  .badge::before { content: ''; width: 6px; height: 6px; border-radius: 50%; }
+
+  .badge-pending { background: rgba(255,179,0,0.12); color: var(--warning); }
+  .badge-pending::before { background: var(--warning); }
+  .badge-progress { background: rgba(0,102,255,0.12); color: #4d9eff; }
+  .badge-progress::before { background: #4d9eff; box-shadow: 0 0 6px #4d9eff; animation: pulse 1.5s infinite; }
+  .badge-solved { background: rgba(0,255,136,0.1); color: var(--accent3); }
+  .badge-solved::before { background: var(--accent3); }
+  .badge-closed { background: rgba(120,140,160,0.12); color: #7a9bb5; }
+  .badge-closed::before { background: #7a9bb5; }
+  .badge-rejected { background: rgba(255,77,77,0.1); color: var(--danger); }
+  .badge-rejected::before { background: var(--danger); }
+
+  @keyframes pulse {
+    0%, 100% { opacity: 1; } 50% { opacity: .4; }
+  }
+
+  /* Ticket type */
+  .type-tag {
+    background: rgba(0,212,255,0.08);
+    color: var(--accent);
+    padding: .2rem .65rem;
+    border-radius: 6px;
+    font-size: .8rem;
+    font-weight: 700;
+  }
+
+  /* ── NEW TICKET ── */
+  .ticket-form-wrap {
+    max-width: 680px;
+    margin: 0 auto;
+  }
+
+  .step-indicator {
+    display: flex;
+    gap: .5rem;
+    margin-bottom: 2rem;
+    align-items: center;
+  }
+
+  .step {
+    display: flex;
+    align-items: center;
+    gap: .5rem;
+    font-size: .82rem;
+    font-weight: 700;
+    color: var(--text-muted);
+  }
+
+  .step-num {
+    width: 28px; height: 28px;
+    border-radius: 50%;
+    border: 2px solid var(--border);
+    display: grid;
+    place-items: center;
+    font-size: .8rem;
+  }
+
+  .step.active .step-num {
+    background: var(--accent);
+    border-color: var(--accent);
+    color: #000;
+  }
+
+  .step.done .step-num {
+    background: var(--accent3);
+    border-color: var(--accent3);
+    color: #000;
+  }
+
+  .step-divider { flex: 1; height: 1px; background: var(--border); }
+
+  .ticket-form-card {
+    background: var(--surface);
+    border: 1px solid var(--border);
+    border-radius: 20px;
+    padding: 2rem;
+  }
+
+  .problem-types {
+    display: grid;
+    grid-template-columns: repeat(3, 1fr);
+    gap: 1rem;
+    margin-bottom: 1.5rem;
+  }
+
+  .problem-type {
+    background: var(--bg);
+    border: 2px solid var(--border);
+    border-radius: 12px;
+    padding: 1.25rem;
+    text-align: center;
+    cursor: pointer;
+    transition: all .2s;
+  }
+
+  .problem-type:hover { border-color: var(--accent); }
+  .problem-type.selected { border-color: var(--accent); background: rgba(0,212,255,0.06); }
+  .problem-type .pt-icon { font-size: 1.8rem; margin-bottom: .5rem; }
+  .problem-type .pt-name { font-size: .88rem; font-weight: 700; }
+
+  .support-types {
+    display: grid;
+    grid-template-columns: 1fr 1fr;
+    gap: 1rem;
+    margin-bottom: 1.5rem;
+  }
+
+  .support-type {
+    background: var(--bg);
+    border: 2px solid var(--border);
+    border-radius: 12px;
+    padding: 1.5rem;
+    text-align: center;
+    cursor: pointer;
+    transition: all .2s;
+  }
+
+  .support-type:hover { border-color: var(--accent2); }
+  .support-type.selected { border-color: var(--accent2); background: rgba(0,102,255,0.06); }
+  .support-type .st-icon { font-size: 2rem; margin-bottom: .5rem; }
+  .support-type .st-name { font-size: .95rem; font-weight: 700; }
+  .support-type .st-desc { font-size: .8rem; color: var(--text-muted); margin-top: .25rem; }
+
+  /* ── MODAL ── */
+  .modal-overlay {
+    position: fixed;
+    inset: 0;
+    background: rgba(0,0,0,.65);
+    backdrop-filter: blur(4px);
+    z-index: 200;
+    display: none;
+    align-items: center;
+    justify-content: center;
+    padding: 1rem;
+  }
+
+  .modal-overlay.open { display: flex; }
+
+  .modal {
+    background: var(--surface);
+    border: 1px solid var(--border);
+    border-radius: 20px;
+    padding: 2rem;
+    width: 100%;
+    max-width: 500px;
+    box-shadow: 0 30px 80px rgba(0,0,0,.5);
+    animation: scaleIn .25s ease;
+  }
+
+  .modal-header {
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    margin-bottom: 1.5rem;
+  }
+
+  .modal-header h3 { font-size: 1.1rem; font-weight: 800; }
+
+  .modal-close {
+    background: none;
+    border: none;
+    color: var(--text-muted);
+    font-size: 1.2rem;
+    cursor: pointer;
+    width: 32px; height: 32px;
+    border-radius: 6px;
+    display: grid;
+    place-items: center;
+    transition: all .2s;
+  }
+  .modal-close:hover { background: rgba(255,77,77,0.12); color: var(--danger); }
+
+  /* ── ANIMATIONS ── */
+  @keyframes fadeDown {
+    from { opacity: 0; transform: translateY(-20px); }
+    to { opacity: 1; transform: translateY(0); }
+  }
+
+  @keyframes scaleIn {
+    from { opacity: 0; transform: scale(.95); }
+    to { opacity: 1; transform: scale(1); }
+  }
+
+  /* ── TOAST ── */
+  .toast {
+    position: fixed;
+    bottom: 2rem;
+    left: 50%;
+    transform: translateX(-50%) translateY(80px);
+    background: var(--surface2);
+    border: 1px solid var(--border);
+    border-radius: 10px;
+    padding: .75rem 1.5rem;
+    font-size: .9rem;
+    font-weight: 600;
+    z-index: 300;
+    transition: transform .3s ease;
+    display: flex;
+    align-items: center;
+    gap: .6rem;
+  }
+
+  .toast.show { transform: translateX(-50%) translateY(0); }
+  .toast.success { border-color: var(--accent3); color: var(--accent3); }
+  .toast.error { border-color: var(--danger); color: var(--danger); }
+
+  /* Ticket detail panel */
+  .ticket-detail {
+    display: grid;
+    gap: 1rem;
+  }
+
+  .detail-row {
+    display: flex;
+    justify-content: space-between;
+    align-items: center;
+    padding: .75rem 0;
+    border-bottom: 1px solid var(--border);
+    font-size: .9rem;
+  }
+  .detail-row:last-child { border-bottom: none; }
+  .detail-row .key { color: var(--text-muted); font-weight: 600; }
+  .detail-row .val { font-weight: 700; }
+
+  /* Progress timeline */
+  .timeline {
+    padding: 1rem 0;
+    display: flex;
+    flex-direction: column;
+    gap: .75rem;
+  }
+
+  .tl-item {
+    display: flex;
+    gap: 1rem;
+    align-items: flex-start;
+  }
+
+  .tl-dot {
+    width: 10px; height: 10px;
+    border-radius: 50%;
+    margin-top: .35rem;
+    flex-shrink: 0;
+    background: var(--border);
+  }
+  .tl-dot.done { background: var(--accent3); }
+  .tl-dot.active { background: var(--accent); box-shadow: 0 0 8px var(--accent); }
+
+  .tl-item .tl-text { font-size: .88rem; }
+  .tl-item .tl-time { font-size: .78rem; color: var(--text-muted); margin-top: .15rem; font-family: 'IBM Plex Mono', monospace; }
+
+  /* Responsive */
+  @media (max-width: 768px) {
+    .dashboard { grid-template-columns: 1fr; }
+    .sidebar { display: none; }
+    .problem-types { grid-template-columns: 1fr; }
+    .support-types { grid-template-columns: 1fr; }
+    nav .nav-links { display: none; }
+    .kpi-grid { grid-template-columns: 1fr 1fr; }
+  }
+
+  .user-avatar {
+    width: 32px; height: 32px;
+    border-radius: 50%;
+    background: linear-gradient(135deg, var(--accent2), var(--accent));
+    display: grid;
+    place-items: center;
+    font-size: .8rem;
+    font-weight: 800;
+    color: #fff;
+    cursor: pointer;
+  }
+
+  .divider-text {
+    text-align: center;
+    color: var(--text-muted);
+    font-size: .82rem;
+    margin: 1rem 0;
+    position: relative;
+  }
+  .divider-text::before, .divider-text::after {
+    content: '';
+    position: absolute;
+    top: 50%;
+    width: 38%;
+    height: 1px;
+    background: var(--border);
+  }
+  .divider-text::before { right: 0; }
+  .divider-text::after { left: 0; }
+
+  /* mini tag */
+  .priority-high { color: var(--danger); }
+  .priority-med { color: var(--warning); }
+  .priority-low { color: var(--accent3); }
+
+  .empty-state {
+    text-align: center;
+    padding: 4rem 2rem;
+    color: var(--text-muted);
+  }
+  .empty-state .icon { font-size: 3rem; margin-bottom: 1rem; opacity: .5; }
+
+  select.form-control, textarea.form-control {
+    -webkit-appearance: none;
+  }
+  textarea.form-control { resize: vertical; min-height: 100px; line-height: 1.7; }
+</style>
+</head>
+<body>
+
+<!-- ── NAVBAR ── -->
+<nav>
+  <a href="#" class="logo" onclick="showPage('home')">
+    <div class="logo-icon">🛠</div>
+    <span>TechSupport Pro</span>
+  </a>
+  <ul class="nav-links">
+    <li><a href="#" onclick="showPage('home')" class="active" id="nav-home">الرئيسية</a></li>
+    <li><a href="#" onclick="showPage('tickets')" id="nav-tickets">تذاكري</a></li>
+    <li><a href="#" onclick="showPage('new-ticket')" id="nav-new">طلب جديد</a></li>
+    <li><a href="#" onclick="showPage('admin')" id="nav-admin">لوحة الإدارة</a></li>
+  </ul>
+  <div class="nav-cta" id="nav-actions">
+    <button class="btn btn-outline" onclick="showPage('auth')">تسجيل الدخول</button>
+    <button class="btn btn-primary" onclick="showPage('auth')">إنشاء حساب</button>
+  </div>
+  <div style="display:none" id="user-nav">
+    <div style="display:flex;align-items:center;gap:.75rem">
+      <span style="font-size:.85rem;color:var(--text-muted)" id="user-name-nav"></span>
+      <div class="user-avatar" id="user-initials" onclick="logout()">خ</div>
+    </div>
+  </div>
+</nav>
+
+<!-- ── HOME PAGE ── -->
+<div class="page active" id="page-home">
+  <section class="hero">
+    <div class="orb orb1"></div>
+    <div class="orb orb2"></div>
+    <div class="hero-badge">🤖 مدعوم بالذكاء الاصطناعي</div>
+    <h1>منصة الدعم الفني <span>الذكية</span></h1>
+    <p>نظام متكامل لإدارة طلبات الصيانة التقنية عن بُعد أو إرسال فني إلى موقعك — سريع، منظم، وفعّال</p>
+    <div class="hero-actions">
+      <button class="btn btn-primary" onclick="showPage('new-ticket')">🎫 أرسل طلب الآن</button>
+      <button class="btn btn-outline" onclick="showPage('auth')">تسجيل الدخول</button>
+    </div>
+    <div class="stats">
+      <div class="stat-card"><div class="num">+500</div><div class="label">طلب مكتمل</div></div>
+      <div class="stat-card"><div class="num">98%</div><div class="label">رضا العملاء</div></div>
+      <div class="stat-card"><div class="num">24/7</div><div class="label">دعم متواصل</div></div>
+      <div class="stat-card"><div class="num">&lt;2h</div><div class="label">متوسط الاستجابة</div></div>
+    </div>
+  </section>
+
+  <section class="features">
+    <div class="section-title">
+      <h2>لماذا منصتنا؟</h2>
+      <p>كل ما تحتاجه لحل مشكلتك التقنية في مكان واحد</p>
+    </div>
+    <div class="features-grid">
+      <div class="feature-card">
+        <div class="feature-icon cyan">🎫</div>
+        <h3>نظام التذاكر الإلكتروني</h3>
+        <p>تتبع طلبك من لحظة تقديمه حتى الحل الكامل مع إشعارات فورية لكل تحديث</p>
+      </div>
+      <div class="feature-card">
+        <div class="feature-icon blue">💻</div>
+        <h3>دعم عن بُعد</h3>
+        <p>حل مشكلتك فورياً عبر الاتصال أو التحكم عن بعد دون مغادرة منزلك</p>
+      </div>
+      <div class="feature-card">
+        <div class="feature-icon green">🔧</div>
+        <h3>زيارة فني متخصص</h3>
+        <p>نرسل فنياً معتمداً إلى موقعك في أسرع وقت لحل الأعطال التقنية</p>
+      </div>
+      <div class="feature-card">
+        <div class="feature-icon cyan">📊</div>
+        <h3>لوحة تحكم متقدمة</h3>
+        <p>إشراف كامل للإداريين على جميع الطلبات وتوزيع المهام على الفنيين</p>
+      </div>
+      <div class="feature-card">
+        <div class="feature-icon blue">🔒</div>
+        <h3>أمان وخصوصية</h3>
+        <p>بيانات مشفرة وحسابات محمية مع صلاحيات منفصلة للمستخدمين والإداريين</p>
+      </div>
+      <div class="feature-card">
+        <div class="feature-icon green">⚡</div>
+        <h3>استجابة سريعة</h3>
+        <p>أولوية ذكية للطلبات العاجلة مع متابعة مستمرة حتى اكتمال الحل</p>
+      </div>
+    </div>
+  </section>
+</div>
+
+<!-- ── AUTH PAGE ── -->
+<div class="page" id="page-auth">
+  <div class="auth-page">
+    <div class="auth-card">
+      <div style="text-align:center;margin-bottom:1.5rem">
+        <div class="logo-icon" style="margin:0 auto .75rem;width:48px;height:48px;font-size:1.4rem">🛠</div>
+        <h2 style="font-weight:900">TechSupport Pro</h2>
+      </div>
+      <div class="auth-tabs">
+        <div class="auth-tab active" id="tab-login" onclick="switchTab('login')">تسجيل الدخول</div>
+        <div class="auth-tab" id="tab-register" onclick="switchTab('register')">حساب جديد</div>
+      </div>
+
+      <!-- Login Form -->
+      <div id="form-login">
+        <div class="form-group">
+          <label class="form-label">البريد الإلكتروني</label>
+          <input type="email" class="form-control" placeholder="example@email.com" id="login-email">
+        </div>
+        <div class="form-group">
+          <label class="form-label">كلمة المرور</label>
+          <input type="password" class="form-control" placeholder="••••••••" id="login-pass">
+        </div>
+        <button class="btn btn-primary" style="width:100%;justify-content:center;padding:.8rem" onclick="doLogin()">تسجيل الدخول</button>
+        <div class="divider-text">أو</div>
+        <button class="btn btn-outline" style="width:100%;justify-content:center" onclick="adminLogin()">🛡 دخول كمدير</button>
+      </div>
+
+      <!-- Register Form -->
+      <div id="form-register" style="display:none">
+        <div class="form-group">
+          <label class="form-label">الاسم الكامل</label>
+          <input type="text" class="form-control" placeholder="محمد أحمد" id="reg-name">
+        </div>
+        <div class="form-group">
+          <label class="form-label">البريد الإلكتروني</label>
+          <input type="email" class="form-control" placeholder="example@email.com" id="reg-email">
+        </div>
+        <div class="form-group">
+          <label class="form-label">رقم الجوال</label>
+          <input type="tel" class="form-control" placeholder="05xxxxxxxx" id="reg-phone">
+        </div>
+        <div class="form-group">
+          <label class="form-label">كلمة المرور</label>
+          <input type="password" class="form-control" placeholder="••••••••" id="reg-pass">
+        </div>
+        <button class="btn btn-primary" style="width:100%;justify-content:center;padding:.8rem" onclick="doRegister()">إنشاء الحساب</button>
+      </div>
+    </div>
+  </div>
+</div>
+
+<!-- ── MY TICKETS ── -->
+<div class="page" id="page-tickets">
+  <div style="max-width:1100px;margin:0 auto;padding:2rem">
+    <div class="page-header">
+      <div>
+        <h2>تذاكري</h2>
+        <p style="color:var(--text-muted);font-size:.9rem;margin-top:.25rem">سجل طلبات الدعم الفني الخاصة بك</p>
+      </div>
+      <button class="btn btn-primary" onclick="showPage('new-ticket')">+ طلب جديد</button>
+    </div>
+
+    <div class="table-wrap">
+      <div class="table-header">
+        <h3>جميع الطلبات</h3>
+        <input type="text" class="form-control" style="width:200px" placeholder="🔍 بحث..." oninput="filterTickets(this.value)">
+      </div>
+      <table id="my-tickets-table">
+        <thead>
+          <tr>
+            <th>#</th>
+            <th>نوع المشكلة</th>
+            <th>وصف</th>
+            <th>طريقة الدعم</th>
+            <th>التاريخ</th>
+            <th>الحالة</th>
+            <th>إجراء</th>
+          </tr>
+        </thead>
+        <tbody id="my-tickets-body"></tbody>
+      </table>
+    </div>
+  </div>
+</div>
+
+<!-- ── NEW TICKET ── -->
+<div class="page" id="page-new-ticket">
+  <div style="max-width:720px;margin:0 auto;padding:2rem">
+    <div class="page-header">
+      <div>
+        <h2>طلب دعم جديد</h2>
+        <p style="color:var(--text-muted);font-size:.9rem;margin-top:.25rem">أخبرنا بمشكلتك وسنتولى الباقي</p>
+      </div>
+    </div>
+
+    <div class="step-indicator">
+      <div class="step active" id="step1"><div class="step-num">١</div><span>نوع المشكلة</span></div>
+      <div class="step-divider"></div>
+      <div class="step" id="step2"><div class="step-num">٢</div><span>تفاصيل المشكلة</span></div>
+      <div class="step-divider"></div>
+      <div class="step" id="step3"><div class="step-num">٣</div><span>طريقة الدعم</span></div>
+    </div>
+
+    <div class="ticket-form-card">
+      <!-- Step 1 -->
+      <div id="nt-step1">
+        <h3 style="margin-bottom:1.25rem;font-weight:800">اختر نوع المشكلة</h3>
+        <div class="problem-types">
+          <div class="problem-type" onclick="selectProblem('software',this)">
+            <div class="pt-icon">💾</div>
+            <div class="pt-name">برمجيات</div>
+            <div style="font-size:.78rem;color:var(--text-muted);margin-top:.25rem">فيروسات، برامج، نظام</div>
+          </div>
+          <div class="problem-type" onclick="selectProblem('hardware',this)">
+            <div class="pt-icon">🖥️</div>
+            <div class="pt-name">أجهزة</div>
+            <div style="font-size:.78rem;color:var(--text-muted);margin-top:.25rem">طابعة، كمبيوتر، أعطال</div>
+          </div>
+          <div class="problem-type" onclick="selectProblem('network',this)">
+            <div class="pt-icon">📡</div>
+            <div class="pt-name">شبكات</div>
+            <div style="font-size:.78rem;color:var(--text-muted);margin-top:.25rem">إنترنت، واي فاي، إعدادات</div>
+          </div>
+        </div>
+        <div style="text-align:left">
+          <button class="btn btn-primary" onclick="goStep(2)">التالي ←</button>
+        </div>
+      </div>
+
+      <!-- Step 2 -->
+      <div id="nt-step2" style="display:none">
+        <h3 style="margin-bottom:1.25rem;font-weight:800">صف مشكلتك بالتفصيل</h3>
+        <div class="form-group">
+          <label class="form-label">عنوان المشكلة</label>
+          <input type="text" class="form-control" id="ticket-title" placeholder="مثال: لا يعمل الكمبيوتر بعد التحديث">
+        </div>
+        <div class="form-group">
+          <label class="form-label">وصف تفصيلي</label>
+          <textarea class="form-control" id="ticket-desc" placeholder="اشرح المشكلة بالتفصيل: متى بدأت؟ ما الذي جربته؟ هل ظهرت رسائل خطأ؟"></textarea>
+        </div>
+        <div class="form-group">
+          <label class="form-label">الأولوية</label>
+          <select class="form-control" id="ticket-priority">
+            <option value="low">منخفضة — يمكن الانتظار</option>
+            <option value="med" selected>متوسطة — خلال 24 ساعة</option>
+            <option value="high">عالية — عاجل جداً</option>
+          </select>
+        </div>
+        <div style="display:flex;gap:.75rem;justify-content:space-between">
+          <button class="btn btn-outline" onclick="goStep(1)">→ السابق</button>
+          <button class="btn btn-primary" onclick="goStep(3)">التالي ←</button>
+        </div>
+      </div>
+
+      <!-- Step 3 -->
+      <div id="nt-step3" style="display:none">
+        <h3 style="margin-bottom:1.25rem;font-weight:800">كيف تريد الدعم؟</h3>
+        <div class="support-types">
+          <div class="support-type" onclick="selectSupport('remote',this)">
+            <div class="st-icon">🌐</div>
+            <div class="st-name">دعم عن بُعد</div>
+            <div class="st-desc">عبر الاتصال أو التحكم عن بعد</div>
+          </div>
+          <div class="support-type" onclick="selectSupport('onsite',this)">
+            <div class="st-icon">🏠</div>
+            <div class="st-name">زيارة فني</div>
+            <div class="st-desc">نرسل فنياً لموقعك مباشرة</div>
+          </div>
+        </div>
+        <div id="address-field" style="display:none" class="form-group">
+          <label class="form-label">العنوان</label>
+          <input type="text" class="form-control" id="ticket-address" placeholder="المدينة، الحي، الشارع">
+        </div>
+        <div style="display:flex;gap:.75rem;justify-content:space-between">
+          <button class="btn btn-outline" onclick="goStep(2)">→ السابق</button>
+          <button class="btn btn-success" onclick="submitTicket()">✅ إرسال الطلب</button>
+        </div>
+      </div>
+    </div>
+  </div>
+</div>
+
+<!-- ── ADMIN DASHBOARD ── -->
+<div class="page" id="page-admin">
+  <div class="dashboard">
+    <aside class="sidebar">
+      <div style="margin-bottom:1.5rem">
+        <div style="font-size:.72rem;color:var(--text-muted);font-weight:700;letter-spacing:.08em;text-transform:uppercase;margin-bottom:.75rem">القائمة الرئيسية</div>
+        <ul class="sidebar-menu">
+          <li class="sidebar-item active" onclick="adminSection('overview')"><span class="icon">📊</span> نظرة عامة</li>
+          <li class="sidebar-item" onclick="adminSection('tickets')"><span class="icon">🎫</span> جميع التذاكر</li>
+          <li class="sidebar-item" onclick="adminSection('technicians')"><span class="icon">👨‍🔧</span> الفنيون</li>
+        </ul>
+      </div>
+    </aside>
+
+    <main class="main-content">
+      <!-- Overview -->
+      <div id="admin-overview">
+        <div class="page-header">
+          <div><h2>لوحة التحكم</h2><p style="color:var(--text-muted);font-size:.88rem">مرحباً بك، مدير النظام</p></div>
+          <span style="font-size:.82rem;color:var(--text-muted);font-family:'IBM Plex Mono',monospace" id="current-date"></span>
+        </div>
+
+        <div class="kpi-grid">
+          <div class="kpi-card">
+            <div class="kpi-icon orange">⏳</div>
+            <div class="kpi-info"><div class="num" id="kpi-pending">0</div><div class="lbl">قيد الانتظار</div></div>
+          </div>
+          <div class="kpi-card">
+            <div class="kpi-icon blue">🔄</div>
+            <div class="kpi-info"><div class="num" id="kpi-progress">0</div><div class="lbl">جاري الحل</div></div>
+          </div>
+          <div class="kpi-card">
+            <div class="kpi-icon green">✅</div>
+            <div class="kpi-info"><div class="num" id="kpi-solved">0</div><div class="lbl">تم الحل</div></div>
+          </div>
+          <div class="kpi-card">
+            <div class="kpi-icon red">❌</div>
+            <div class="kpi-info"><div class="num" id="kpi-total">0</div><div class="lbl">إجمالي</div></div>
+          </div>
+        </div>
+
+        <div class="table-wrap">
+          <div class="table-header"><h3>آخر الطلبات</h3></div>
+          <table>
+            <thead>
+              <tr><th>#</th><th>المستخدم</th><th>المشكلة</th><th>الأولوية</th><th>الحالة</th><th>إجراء</th></tr>
+            </thead>
+            <tbody id="admin-recent-body"></tbody>
+          </table>
+        </div>
+      </div>
+
+      <!-- All tickets section -->
+      <div id="admin-tickets" style="display:none">
+        <div class="page-header">
+          <h2>جميع التذاكر</h2>
+          <div style="display:flex;gap:.75rem">
+            <select class="form-control" style="width:160px" onchange="filterByStatus(this.value)">
+              <option value="">كل الحالات</option>
+              <option value="pending">قيد الانتظار</option>
+              <option value="progress">جاري الحل</option>
+              <option value="solved">تم الحل</option>
+              <option value="closed">مغلق</option>
+              <option value="rejected">مرفوض</option>
+            </select>
+          </div>
+        </div>
+        <div class="table-wrap">
+          <table>
+            <thead>
+              <tr><th>#</th><th>المستخدم</th><th>نوع المشكلة</th><th>الوصف</th><th>الأولوية</th><th>الحالة</th><th>إجراء</th></tr>
+            </thead>
+            <tbody id="admin-all-body"></tbody>
+          </table>
+        </div>
+      </div>
+
+      <!-- Technicians -->
+      <div id="admin-technicians" style="display:none">
+        <div class="page-header"><h2>الفنيون</h2></div>
+        <div class="features-grid">
+          <div class="feature-card"><div class="feature-icon blue">👨‍💻</div><h3>أحمد الزهراني</h3><p>متخصص: برمجيات وشبكات</p><div class="badge badge-progress" style="margin-top:.75rem">متاح الآن</div></div>
+          <div class="feature-card"><div class="feature-icon green">🔧</div><h3>خالد العتيبي</h3><p>متخصص: أجهزة وطابعات</p><div class="badge badge-pending" style="margin-top:.75rem">مشغول</div></div>
+          <div class="feature-card"><div class="feature-icon cyan">📡</div><h3>سعد المالكي</h3><p>متخصص: شبكات وإنترنت</p><div class="badge badge-progress" style="margin-top:.75rem">متاح الآن</div></div>
+          <div class="feature-card"><div class="feature-icon blue">💾</div><h3>فيصل الدوسري</h3><p>متخصص: برمجيات وأنظمة</p><div class="badge badge-solved" style="margin-top:.75rem">في مهمة</div></div>
+        </div>
+      </div>
+    </main>
+  </div>
+</div>
+
+<!-- ── TICKET DETAIL MODAL ── -->
+<div class="modal-overlay" id="ticket-modal">
+  <div class="modal">
+    <div class="modal-header">
+      <h3>تفاصيل التذكرة <span id="modal-ticket-id" style="font-family:'IBM Plex Mono',monospace;color:var(--accent)"></span></h3>
+      <button class="modal-close" onclick="closeModal()">✕</button>
+    </div>
+    <div id="modal-content"></div>
+    <div id="modal-admin-actions" style="display:none;margin-top:1.5rem;display:none">
+      <div class="form-group">
+        <label class="form-label">تغيير الحالة</label>
+        <select class="form-control" id="modal-status-select">
+          <option value="pending">قيد الانتظار</option>
+          <option value="progress">جاري الحل</option>
+          <option value="solved">تم الحل</option>
+          <option value="closed">مغلق</option>
+          <option value="rejected">مرفوض</option>
+        </select>
+      </div>
+      <div class="form-group">
+        <label class="form-label">تعيين فني</label>
+        <select class="form-control" id="modal-tech-select">
+          <option value="">— اختر فنياً —</option>
+          <option>أحمد الزهراني</option>
+          <option>خالد العتيبي</option>
+          <option>سعد المالكي</option>
+          <option>فيصل الدوسري</option>
+        </select>
+      </div>
+      <div style="display:flex;gap:.75rem">
+        <button class="btn btn-primary" style="flex:1;justify-content:center" onclick="saveTicketChanges()">حفظ التعديلات</button>
+        <button class="btn btn-danger btn-sm" onclick="deleteTicket()">حذف</button>
+      </div>
+    </div>
+  </div>
+</div>
+
+<!-- ── TOAST ── -->
+<div class="toast" id="toast"></div>
+
+<script>
+// ─── STATE ───
+let state = {
+  user: null,
+  isAdmin: false,
+  tickets: [
+    { id: 'TK-001', user: 'محمد المسعد', type: 'software', title: 'الكمبيوتر لا يعمل بعد التحديث', desc: 'بعد تحديث الويندوز أصبح الجهاز بطيء جداً', priority: 'high', support: 'remote', status: 'progress', date: '2025-03-15', tech: 'أحمد الزهراني' },
+    { id: 'TK-002', user: 'سارة القحطاني', type: 'hardware', title: 'الطابعة لا تطبع', desc: 'الطابعة تظهر في النظام لكن لا تطبع', priority: 'med', support: 'onsite', status: 'pending', date: '2025-03-16', tech: '' },
+    { id: 'TK-003', user: 'فهد العمري', type: 'network', title: 'الإنترنت بطيء جداً', desc: 'سرعة الإنترنت انخفضت فجأة', priority: 'low', support: 'remote', status: 'solved', date: '2025-03-14', tech: 'سعد المالكي' },
+    { id: 'TK-004', user: 'نورة الشمري', type: 'software', title: 'فيروس في الجهاز', desc: 'ظهرت رسائل غريبة والجهاز يعيد التشغيل تلقائياً', priority: 'high', support: 'remote', status: 'pending', date: '2025-03-17', tech: '' },
+  ],
+  selectedProblem: '',
+  selectedSupport: '',
+  currentTicketId: null,
+};
+
+// ─── NAVIGATION ───
+function showPage(page) {
+  document.querySelectorAll('.page').forEach(p => p.classList.remove('active'));
+  document.querySelectorAll('.nav-links a').forEach(a => a.classList.remove('active'));
+
+  document.getElementById('page-' + page).classList.add('active');
+  const navEl = document.getElementById('nav-' + page);
+  if (navEl) navEl.classList.add('active');
+
+  if (page === 'tickets') renderMyTickets();
+  if (page === 'admin') { updateKPIs(); renderAdminTickets(); }
+  if (page === 'new-ticket') goStep(1);
+  return false;
+}
+
+// ─── AUTH ───
+function switchTab(tab) {
+  document.getElementById('form-login').style.display = tab === 'login' ? '' : 'none';
+  document.getElementById('form-register').style.display = tab === 'register' ? '' : 'none';
+  document.getElementById('tab-login').className = 'auth-tab' + (tab === 'login' ? ' active' : '');
+  document.getElementById('tab-register').className = 'auth-tab' + (tab === 'register' ? ' active' : '');
+}
+
+function doLogin() {
+  const email = document.getElementById('login-email').value;
+  const pass = document.getElementById('login-pass').value;
+  if (!email || !pass) { showToast('يرجى ملء جميع الحقول', 'error'); return; }
+  state.user = { name: email.split('@')[0], email }; state.isAdmin = false;
+  afterLogin();
+}
+
+function doRegister() {
+  const name = document.getElementById('reg-name').value;
+  const email = document.getElementById('reg-email').value;
+  const pass = document.getElementById('reg-pass').value;
+  if (!name || !email || !pass) { showToast('يرجى ملء جميع الحقول', 'error'); return; }
+  state.user = { name, email }; state.isAdmin = false;
+  afterLogin();
+}
+
+function adminLogin() {
+  state.user = { name: 'مدير النظام', email: 'admin@techsupport.com' }; state.isAdmin = true;
+  afterLogin();
+}
+
+function afterLogin() {
+  document.getElementById('nav-actions').style.display = 'none';
+  document.getElementById('user-nav').style.display = '';
+  document.getElementById('user-name-nav').textContent = state.user.name;
+  document.getElementById('user-initials').textContent = state.user.name.charAt(0);
+  showToast('مرحباً ' + state.user.name + '! 👋', 'success');
+  showPage(state.isAdmin ? 'admin' : 'tickets');
+}
+
+function logout() {
+  state.user = null; state.isAdmin = false;
+  document.getElementById('nav-actions').style.display = '';
+  document.getElementById('user-nav').style.display = 'none';
+  showPage('home');
+  showToast('تم تسجيل الخروج', '');
+}
+
+// ─── TICKET FORM STEPS ───
+function goStep(n) {
+  [1,2,3].forEach(i => {
+    document.getElementById('nt-step'+i).style.display = i === n ? '' : 'none';
+    const el = document.getElementById('step'+i);
+    el.className = 'step' + (i < n ? ' done' : i === n ? ' active' : '');
+  });
+}
+
+function selectProblem(type, el) {
+  document.querySelectorAll('.problem-type').forEach(e => e.classList.remove('selected'));
+  el.classList.add('selected');
+  state.selectedProblem = type;
+}
+
+function selectSupport(type, el) {
+  document.querySelectorAll('.support-type').forEach(e => e.classList.remove('selected'));
+  el.classList.add('selected');
+  state.selectedSupport = type;
+  document.getElementById('address-field').style.display = type === 'onsite' ? '' : 'none';
+}
+
+function submitTicket() {
+  if (!state.selectedProblem) { showToast('يرجى اختيار نوع المشكلة', 'error'); goStep(1); return; }
+  const title = document.getElementById('ticket-title').value;
+  const desc = document.getElementById('ticket-desc').value;
+  if (!title || !desc) { showToast('يرجى ملء تفاصيل المشكلة', 'error'); goStep(2); return; }
+  if (!state.selectedSupport) { showToast('يرجى اختيار طريقة الدعم', 'error'); return; }
+
+  const id = 'TK-' + String(state.tickets.length + 1).padStart(3,'0');
+  const userName = state.user ? state.user.name : 'زائر';
+  state.tickets.unshift({
+    id, user: userName, type: state.selectedProblem, title,
+    desc, priority: document.getElementById('ticket-priority').value,
+    support: state.selectedSupport, status: 'pending',
+    date: new Date().toISOString().split('T')[0], tech: ''
+  });
+
+  showToast('✅ تم إرسال طلبك بنجاح! رقم التذكرة: ' + id, 'success');
+  state.selectedProblem = ''; state.selectedSupport = '';
+  setTimeout(() => showPage('tickets'), 1500);
+}
+
+// ─── RENDER TICKETS ───
+const typeNames = { software: 'برمجيات', hardware: 'أجهزة', network: 'شبكات' };
+const typeIcons = { software: '💾', hardware: '🖥️', network: '📡' };
+const supportNames = { remote: 'عن بُعد', onsite: 'زيارة فني' };
+const statusBadge = s => ({
+  pending: '<span class="badge badge-pending">قيد الانتظار</span>',
+  progress: '<span class="badge badge-progress">جاري الحل</span>',
+  solved: '<span class="badge badge-solved">تم الحل</span>',
+  closed: '<span class="badge badge-closed">مغلق</span>',
+  rejected: '<span class="badge badge-rejected">مرفوض</span>',
+})[s] || s;
+
+const priorityLabel = p => ({
+  high: '<span class="priority-high">⬆ عالية</span>',
+  med: '<span class="priority-med">▶ متوسطة</span>',
+  low: '<span class="priority-low">⬇ منخفضة</span>',
+})[p] || p;
+
+function renderMyTickets(filter='') {
+  const tbody = document.getElementById('my-tickets-body');
+  const list = state.tickets.filter(t => !filter || t.title.includes(filter) || t.id.includes(filter));
+  if (!list.length) { tbody.innerHTML = '<tr><td colspan="7"><div class="empty-state"><div class="icon">🎫</div><p>لا توجد تذاكر بعد</p></div></td></tr>'; return; }
+  tbody.innerHTML = list.map(t => `
+    <tr>
+      <td><span style="font-family:'IBM Plex Mono',monospace;font-size:.8rem;color:var(--accent)">${t.id}</span></td>
+      <td><span class="type-tag">${typeIcons[t.type]} ${typeNames[t.type]}</span></td>
+      <td style="max-width:200px;white-space:nowrap;overflow:hidden;text-overflow:ellipsis">${t.title}</td>
+      <td>${supportNames[t.support]}</td>
+      <td style="font-size:.82rem;color:var(--text-muted);font-family:'IBM Plex Mono',monospace">${t.date}</td>
+      <td>${statusBadge(t.status)}</td>
+      <td><button class="btn btn-outline btn-sm" onclick="openTicketModal('${t.id}', false)">عرض</button></td>
+    </tr>`).join('');
+}
+
+function filterTickets(v) { renderMyTickets(v); }
+
+function renderAdminTickets(statusFilter='') {
+  const list = statusFilter ? state.tickets.filter(t => t.status === statusFilter) : state.tickets;
+  const makeRow = t => `
+    <tr>
+      <td><span style="font-family:'IBM Plex Mono',monospace;font-size:.8rem;color:var(--accent)">${t.id}</span></td>
+      <td>${t.user}</td>
+      <td><span class="type-tag">${typeIcons[t.type]} ${typeNames[t.type]}</span></td>
+      <td style="max-width:180px;white-space:nowrap;overflow:hidden;text-overflow:ellipsis">${t.title}</td>
+      <td>${priorityLabel(t.priority)}</td>
+      <td>${statusBadge(t.status)}</td>
+      <td><button class="btn btn-primary btn-sm" onclick="openTicketModal('${t.id}', true)">إدارة</button></td>
+    </tr>`;
+
+  const recentBody = document.getElementById('admin-recent-body');
+  if (recentBody) recentBody.innerHTML = state.tickets.slice(0,5).map(makeRow).join('');
+
+  const allBody = document.getElementById('admin-all-body');
+  if (allBody) allBody.innerHTML = list.map(makeRow).join('');
+}
+
+function filterByStatus(v) { renderAdminTickets(v); }
+
+function updateKPIs() {
+  const pending = state.tickets.filter(t=>t.status==='pending').length;
+  const progress = state.tickets.filter(t=>t.status==='progress').length;
+  const solved = state.tickets.filter(t=>t.status==='solved').length;
+  document.getElementById('kpi-pending').textContent = pending;
+  document.getElementById('kpi-progress').textContent = progress;
+  document.getElementById('kpi-solved').textContent = solved;
+  document.getElementById('kpi-total').textContent = state.tickets.length;
+  document.getElementById('current-date').textContent = new Date().toLocaleDateString('ar-SA', {weekday:'long',year:'numeric',month:'long',day:'numeric'});
+}
+
+// ─── ADMIN SECTIONS ───
+function adminSection(sec) {
+  ['overview','tickets','technicians'].forEach(s => {
+    document.getElementById('admin-'+s).style.display = s===sec ? '' : 'none';
+  });
+  document.querySelectorAll('.sidebar-item').forEach((el,i) => {
+    el.classList.toggle('active', i === ['overview','tickets','technicians'].indexOf(sec));
+  });
+  if (sec==='tickets') renderAdminTickets();
+  if (sec==='overview') { updateKPIs(); renderAdminTickets(); }
+}
+
+// ─── MODAL ───
+function openTicketModal(id, isAdmin) {
+  const t = state.tickets.find(x => x.id === id);
+  if (!t) return;
+  state.currentTicketId = id;
+  document.getElementById('modal-ticket-id').textContent = id;
+  document.getElementById('modal-content').innerHTML = `
+    <div class="ticket-detail">
+      <div class="detail-row"><span class="key">المستخدم</span><span class="val">${t.user}</span></div>
+      <div class="detail-row"><span class="key">نوع المشكلة</span><span class="val">${typeIcons[t.type]} ${typeNames[t.type]}</span></div>
+      <div class="detail-row"><span class="key">العنوان</span><span class="val">${t.title}</span></div>
+      <div class="detail-row"><span class="key">الوصف</span><span class="val" style="max-width:280px;text-align:left;font-size:.85rem;color:var(--text-muted)">${t.desc}</span></div>
+      <div class="detail-row"><span class="key">طريقة الدعم</span><span class="val">${supportNames[t.support]}</span></div>
+      <div class="detail-row"><span class="key">الأولوية</span><span class="val">${priorityLabel(t.priority)}</span></div>
+      <div class="detail-row"><span class="key">الحالة</span><span class="val">${statusBadge(t.status)}</span></div>
+      <div class="detail-row"><span class="key">الفني المسؤول</span><span class="val">${t.tech || '— لم يُعيَّن —'}</span></div>
+      <div class="detail-row"><span class="key">التاريخ</span><span class="val" style="font-family:'IBM Plex Mono',monospace;font-size:.85rem">${t.date}</span></div>
+    </div>
+    <div style="margin-top:1.25rem">
+      <div style="font-size:.82rem;font-weight:700;color:var(--text-muted);margin-bottom:.75rem">مسار التذكرة</div>
+      <div class="timeline">
+        <div class="tl-item"><div class="tl-dot done"></div><div><div class="tl-text">تم استلام الطلب</div><div class="tl-time">${t.date}</div></div></div>
+        <div class="tl-item"><div class="tl-dot ${['progress','solved','closed'].includes(t.status)?'done':'active'}"></div><div><div class="tl-text">مراجعة الطلب وتعيين فني</div></div></div>
+        <div class="tl-item"><div class="tl-dot ${['solved','closed'].includes(t.status)?'done':t.status==='progress'?'active':''}"></div><div><div class="tl-text">جاري العمل على الحل</div></div></div>
+        <div class="tl-item"><div class="tl-dot ${t.status==='solved'||t.status==='closed'?'done':''}"></div><div><div class="tl-text">تم الحل</div></div></div>
+      </div>
+    </div>`;
+
+  const adminActions = document.getElementById('modal-admin-actions');
+  if (isAdmin) {
+    adminActions.style.display = '';
+    document.getElementById('modal-status-select').value = t.status;
+    document.getElementById('modal-tech-select').value = t.tech;
+  } else {
+    adminActions.style.display = 'none';
+  }
+
+  document.getElementById('ticket-modal').classList.add('open');
+}
+
+function closeModal() { document.getElementById('ticket-modal').classList.remove('open'); }
+
+function saveTicketChanges() {
+  const t = state.tickets.find(x => x.id === state.currentTicketId);
+  if (!t) return;
+  t.status = document.getElementById('modal-status-select').value;
+  t.tech = document.getElementById('modal-tech-select').value;
+  closeModal();
+  updateKPIs(); renderAdminTickets();
+  showToast('✅ تم تحديث التذكرة بنجاح', 'success');
+}
+
+function deleteTicket() {
+  if (!confirm('هل تريد حذف هذه التذكرة؟')) return;
+  state.tickets = state.tickets.filter(t => t.id !== state.currentTicketId);
+  closeModal(); updateKPIs(); renderAdminTickets();
+  showToast('تم حذف التذكرة', '');
+}
+
+// ─── TOAST ───
+function showToast(msg, type='') {
+  const t = document.getElementById('toast');
+  t.textContent = msg;
+  t.className = 'toast' + (type ? ' '+type : '');
+  t.classList.add('show');
+  setTimeout(() => t.classList.remove('show'), 3000);
+}
+
+// ─── INIT ───
+document.getElementById('current-date') && (document.getElementById('current-date').textContent = new Date().toLocaleDateString('ar-SA'));
+document.getElementById('ticket-modal').addEventListener('click', function(e) { if(e.target===this) closeModal(); });
+</script>
+</body>
+</html>
